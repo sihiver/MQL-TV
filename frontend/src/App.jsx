@@ -25,6 +25,8 @@ export default function AdminApp() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const apiOnline = useApiHealth();
 
+  const currentNav = NAV_ITEMS.find((n) => n.id === page) || NAV_ITEMS[0];
+
   const navigate = (id) => {
     localStorage.setItem("admin_page", id);
     setPage(id);
@@ -35,8 +37,8 @@ export default function AdminApp() {
     await logout();
   };
 
-  const NavTabs = ({ isMobile }) => (
-    <nav className={isMobile ? "nav-list nav-list--mobile" : "nav-list"} aria-label="Navigasi utama">
+  const NavList = () => (
+    <nav className="sidebar-nav" aria-label="Navigasi utama">
       {NAV_ITEMS.map((n) => {
         const active = page === n.id;
         return (
@@ -45,7 +47,7 @@ export default function AdminApp() {
             type="button"
             onClick={() => navigate(n.id)}
             aria-current={active ? "page" : undefined}
-            className={`nav-tab ${active ? "nav-tab--active" : ""}`}
+            className={`sidebar-item ${active ? "sidebar-item--active" : ""}`}
           >
             <i className={`bi ${n.icon}`} aria-hidden="true" />
             <span>{n.label}</span>
@@ -56,99 +58,120 @@ export default function AdminApp() {
   );
 
   return (
-    <div className="admin-app">
-      <header className="admin-header">
-        <div className="admin-header__left">
-          <button
-            type="button"
-            className="hamburger-btn"
-            aria-label="Buka menu navigasi"
-            aria-expanded={isMobileMenuOpen}
-            onClick={() => setIsMobileMenuOpen((v) => !v)}
-          >
-            <i className={`bi ${isMobileMenuOpen ? "bi-x-lg" : "bi-list"}`} aria-hidden="true" />
-          </button>
+    <div className="admin-shell">
+      {/* Desktop Left Sidebar */}
+      <aside className="admin-sidebar" aria-label="Sidebar Admin">
+        <div className="sidebar-brand">
           <div className="brand-lockup">
             <span className="brand-lockup__primary">MQL</span>
             <span className="brand-lockup__accent">TV</span>
-            <span className="brand-lockup__tag mobile-hide">ADMIN</span>
-          </div>
-          <div className="nav-desktop">
-            <NavTabs isMobile={false} />
+            <span className="brand-lockup__tag">ADMIN</span>
           </div>
         </div>
 
-        <div className="admin-header__right">
-          <div className="api-pill mobile-hide">
-            <span className={`api-pill__dot ${apiOnline === false ? "is-offline" : "is-online"}`} />
-            <span className="api-pill__text">
-              {apiOnline === false ? "API OFFLINE" : "API ONLINE"}
-            </span>
-          </div>
+        <div className="sidebar-scroll">
+          <div className="sidebar-section-label">MENU UTAMA</div>
+          <NavList />
+        </div>
 
-          <button
-            type="button"
-            onClick={() => setNotif(0)}
-            className="icon-btn"
-            aria-label="Notifikasi"
-            title="Notifikasi"
-          >
-            <i className="bi bi-bell" aria-hidden="true" />
-            {notifications > 0 && <span className="notif-badge">{notifications}</span>}
-          </button>
-
-          <div className="user-chip">
-            <div className="mobile-hide user-chip__meta">
-              <div className="user-chip__name">{user?.name}</div>
-              <div className="user-chip__email">{user?.email}</div>
-            </div>
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
             <div className="avatar" title={user?.name}>
               {user?.name?.[0]?.toUpperCase() || "A"}
             </div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="user-chip__name">{user?.name}</div>
+              <div className="user-chip__email">{user?.email}</div>
+            </div>
+          </div>
+          <button type="button" onClick={handleLogout} className="sidebar-logout" title="Keluar">
+            <i className="bi bi-box-arrow-right" aria-hidden="true" />
+            <span>Keluar</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Column */}
+      <div className="admin-workspace">
+        <header className="admin-header">
+          <div className="admin-header__left">
             <button
-              className="mobile-hide logout-btn"
               type="button"
-              onClick={handleLogout}
-              title="Keluar"
+              className="hamburger-btn"
+              aria-label="Buka menu navigasi"
+              aria-expanded={isMobileMenuOpen}
+              onClick={() => setIsMobileMenuOpen((v) => !v)}
             >
-              <i className="bi bi-box-arrow-right" aria-hidden="true" />
-              <span>Keluar</span>
+              <i className={`bi ${isMobileMenuOpen ? "bi-x-lg" : "bi-list"}`} aria-hidden="true" />
+            </button>
+            <div className="header-page-title">
+              <i className={`bi ${currentNav.icon}`} aria-hidden="true" />
+              <span>{currentNav.label}</span>
+            </div>
+          </div>
+
+          <div className="admin-header__right">
+            <div className="api-pill">
+              <span className={`api-pill__dot ${apiOnline === false ? "is-offline" : "is-online"}`} />
+              <span className="api-pill__text mobile-hide">
+                {apiOnline === false ? "API OFFLINE" : "API ONLINE"}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setNotif(0)}
+              className="icon-btn"
+              aria-label="Notifikasi"
+              title="Notifikasi"
+            >
+              <i className="bi bi-bell" aria-hidden="true" />
+              {notifications > 0 && <span className="notif-badge">{notifications}</span>}
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {isMobileMenuOpen && (
-        <div className="nav-mobile-overlay" onClick={() => setIsMobileMenuOpen(false)}>
-          <div className="nav-mobile-menu" onClick={(e) => e.stopPropagation()}>
-            <div className="nav-mobile-profile">
-              <div className="nav-mobile-profile__row">
-                <div className="avatar">{user?.name?.[0]?.toUpperCase() || "A"}</div>
-                <div style={{ minWidth: 0 }}>
-                  <div className="user-chip__name">{user?.name}</div>
-                  <div className="user-chip__email">{user?.email}</div>
+        {isMobileMenuOpen && (
+          <div className="nav-mobile-overlay" onClick={() => setIsMobileMenuOpen(false)}>
+            <div className="nav-mobile-menu" onClick={(e) => e.stopPropagation()}>
+              <div className="sidebar-brand" style={{ padding: "4px 6px 14px", borderBottom: "1px solid var(--border-subtle)" }}>
+                <div className="brand-lockup">
+                  <span className="brand-lockup__primary">MQL</span>
+                  <span className="brand-lockup__accent">TV</span>
+                  <span className="brand-lockup__tag">ADMIN</span>
                 </div>
               </div>
-              <button type="button" onClick={handleLogout} className="nav-mobile-logout">
-                <i className="bi bi-box-arrow-right" aria-hidden="true" />
-                <span>Keluar Aplikasi</span>
-              </button>
-            </div>
-            <NavTabs isMobile={true} />
-          </div>
-        </div>
-      )}
 
-      <main className="admin-main">
-        {page === PAGES.DASHBOARD && <DashboardPage apiOnline={apiOnline} />}
-        {page === PAGES.CHANNELS && <ChannelsPage />}
-        {page === PAGES.EPG_MAPPING && <EpgMappingPage />}
-        {page === PAGES.USERS && <UsersPage />}
-        {page === PAGES.PACKAGES && <PackagesPage />}
-        {page === PAGES.SUBSCRIPTIONS && <SubscriptionsPage />}
-        {page === PAGES.APP_UPDATES && <AppUpdatesPage />}
-        {page === PAGES.SETTINGS && <BackendSettingsPage />}
-      </main>
+              <div className="nav-mobile-profile">
+                <div className="nav-mobile-profile__row">
+                  <div className="avatar">{user?.name?.[0]?.toUpperCase() || "A"}</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="user-chip__name">{user?.name}</div>
+                    <div className="user-chip__email">{user?.email}</div>
+                  </div>
+                </div>
+                <button type="button" onClick={handleLogout} className="nav-mobile-logout">
+                  <i className="bi bi-box-arrow-right" aria-hidden="true" />
+                  <span>Keluar Aplikasi</span>
+                </button>
+              </div>
+
+              <NavList />
+            </div>
+          </div>
+        )}
+
+        <main className="admin-main">
+          {page === PAGES.DASHBOARD && <DashboardPage apiOnline={apiOnline} />}
+          {page === PAGES.CHANNELS && <ChannelsPage />}
+          {page === PAGES.EPG_MAPPING && <EpgMappingPage />}
+          {page === PAGES.USERS && <UsersPage />}
+          {page === PAGES.PACKAGES && <PackagesPage />}
+          {page === PAGES.SUBSCRIPTIONS && <SubscriptionsPage />}
+          {page === PAGES.APP_UPDATES && <AppUpdatesPage />}
+          {page === PAGES.SETTINGS && <BackendSettingsPage />}
+        </main>
+      </div>
     </div>
   );
 }
