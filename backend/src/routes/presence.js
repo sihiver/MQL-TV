@@ -57,16 +57,28 @@ router.post("/", async (req, res, next) => {
       return res.json({ success: true, message: "Marked offline" });
     }
 
-    if ((status === "online" || status === "heartbeat") && channelTitle) {
-      // Find channel by title
-      const chRes = await db.query(
-        "SELECT id FROM channels WHERE name = $1 LIMIT 1",
-        [channelTitle]
-      );
-      
-      if (chRes.rows.length > 0) {
-        const channelId = chRes.rows[0].id;
-        await touchChannelView(db, userId, channelId);
+    if (status === "online" || status === "heartbeat") {
+      if (decoded.role !== "admin") {
+        const subRes = await db.query(
+          `SELECT 1 FROM subscriptions WHERE user_id = $1 AND status = 'active' AND expires_at > NOW() LIMIT 1`,
+          [userId],
+        );
+        if (subRes.rows.length === 0) {
+          return res.status(403).json({ error: "Subscription tidak aktif", code: "SUBSCRIPTION_EXPIRED" });
+        }
+      }
+
+      if (channelTitle) {
+        // Find channel by title
+        const chRes = await db.query(
+          "SELECT id FROM channels WHERE name = $1 LIMIT 1",
+          [channelTitle],
+        );
+
+        if (chRes.rows.length > 0) {
+          const channelId = chRes.rows[0].id;
+          await touchChannelView(db, userId, channelId);
+        }
       }
       return res.json({ success: true, message: "Heartbeat accepted" });
     }

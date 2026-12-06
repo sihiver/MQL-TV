@@ -51,9 +51,10 @@ async function resolveSubscriptionMeta(user) {
   );
   let expiresAt = null;
   let activePlan = null;
+  let isSubActive = false;
   if (subResult.rows.length > 0) {
     const sub = subResult.rows[0];
-    const isSubActive = sub.status === "active" && sub.expires_at && new Date(sub.expires_at) > new Date();
+    isSubActive = Boolean(sub.status === "active" && sub.expires_at && new Date(sub.expires_at) > new Date());
     if (isSubActive) {
       expiresAt = new Date(sub.expires_at).toISOString();
       activePlan = sub.plan;
@@ -61,8 +62,9 @@ async function resolveSubscriptionMeta(user) {
       expiresAt = new Date(sub.expires_at).toISOString();
     }
   }
+  const subscriptionActive = user.role === "admin" ? true : isSubActive;
   const effectivePlan = user.role === "admin" ? user.plan : activePlan || "free";
-  return { effectivePlan, expiresAt };
+  return { effectivePlan, expiresAt, subscriptionActive };
 }
 
 async function saveRefreshToken(userId, token) {
@@ -224,7 +226,7 @@ router.post("/login", async (req, res, next) => {
       return res.status(503).json({ error: "Server sedang maintenance", code: "MAINTENANCE" });
     }
 
-    const { effectivePlan, expiresAt } = await resolveSubscriptionMeta(user);
+    const { effectivePlan, expiresAt, subscriptionActive } = await resolveSubscriptionMeta(user);
     const expiresIn = await jwtExpiresIn();
     const token = signAccessToken(user, effectivePlan, expiresIn);
     const refreshToken = signRefreshToken(user);
@@ -237,6 +239,7 @@ router.post("/login", async (req, res, next) => {
       token,
       refreshToken,
       expiresIn: expiresSec,
+      serverTime: new Date().toISOString(),
       user: {
         id: user.id,
         name: user.name,
@@ -244,6 +247,7 @@ router.post("/login", async (req, res, next) => {
         plan: effectivePlan,
         role: user.role,
         expiresAt,
+        subscriptionActive,
       },
     });
   } catch (err) {
@@ -329,7 +333,7 @@ router.post("/refresh", async (req, res, next) => {
       return res.status(503).json({ error: "Server sedang maintenance", code: "MAINTENANCE" });
     }
 
-    const { effectivePlan } = await resolveSubscriptionMeta(user);
+    const { effectivePlan, expiresAt, subscriptionActive } = await resolveSubscriptionMeta(user);
     const expiresIn = await jwtExpiresIn();
     const token = signAccessToken(user, effectivePlan, expiresIn);
     const newRefreshToken = signRefreshToken(user);
@@ -340,6 +344,9 @@ router.post("/refresh", async (req, res, next) => {
       token,
       refreshToken: newRefreshToken,
       expiresIn: parseDurationToSeconds(expiresIn) || 86400,
+      serverTime: new Date().toISOString(),
+      expiresAt,
+      subscriptionActive,
     });
   } catch (err) {
     next(err);
@@ -407,7 +414,12 @@ router.get("/me", authenticate, async (req, res, next) => {
       if (user.rawExpiresAt) {
         expiresAt = new Date(user.rawExpiresAt).toISOString();
       }
+      const isSubActive = Boolean(
+        user.subStatus === "active" && user.rawExpiresAt && new Date(user.rawExpiresAt) > new Date(),
+      );
       user.expiresAt = expiresAt;
+      user.subscriptionActive = user.role === "admin" ? true : isSubActive;
+      user.serverTime = new Date().toISOString();
       if (user.role !== "admin") {
         user.plan = user.activePlan || "free";
       }

@@ -206,15 +206,18 @@ async function loadChannelForStream(req, res, next) {
     return null;
   }
 
-  // Check if the user's ACTUAL subscription is active
-  const sub = await db.query(
-    `SELECT 1 FROM subscriptions WHERE user_id = $1 AND status = 'active' AND expires_at > NOW()`,
-    [req.user.id],
-  );
-  const isActuallyActive = sub.rows.length > 0;
+  // Check if the user's ACTUAL subscription is active (admin bypasses subscription check)
+  let isActuallyActive = req.user.role === "admin";
+  if (!isActuallyActive) {
+    const sub = await db.query(
+      `SELECT 1 FROM subscriptions WHERE user_id = $1 AND status = 'active' AND expires_at > NOW() LIMIT 1`,
+      [req.user.id],
+    );
+    isActuallyActive = sub.rows.length > 0;
+  }
 
   if (!isActuallyActive) {
-    res.status(403).json({ error: "Subscription tidak aktif" });
+    res.status(403).json({ error: "Subscription tidak aktif", code: "SUBSCRIPTION_EXPIRED" });
     return null;
   }
 

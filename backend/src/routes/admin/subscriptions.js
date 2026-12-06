@@ -313,10 +313,12 @@ router.patch("/:id/renew", async (req, res, next) => {
 // DELETE /api/admin/subscriptions/:id
 router.delete("/:id", async (req, res, next) => {
   try {
-    const result = await db.query("DELETE FROM subscriptions WHERE id = $1 RETURNING id", [
-      req.params.id,
-    ]);
+    const result = await db.query(
+      "DELETE FROM subscriptions WHERE id = $1 RETURNING id, user_id",
+      [req.params.id],
+    );
     if (!result.rows.length) return res.status(404).json({ error: "Subscription tidak ditemukan" });
+    await invalidateUserChannelCache(result.rows[0].user_id);
     res.json({ success: true, id: result.rows[0].id });
   } catch (err) {
     next(err);
