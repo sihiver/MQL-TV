@@ -1,6 +1,8 @@
 import { Router } from "express";
 import jwt from "jsonwebtoken";
 import { db } from "../config/database.js";
+import { redis } from "../config/redis.js";
+import { getUserAuthState } from "../services/userBan.js";
 import { touchChannelView, WATCH_ACTIVE_MINUTES } from "../services/channelViews.js";
 
 const router = Router();
@@ -16,17 +18,29 @@ router.post("/", async (req, res, next) => {
     }
 
     if (!appKey) {
-      return res.status(401).json({ error: "Missing appKey (token)" });
+      return res.status(401).json({ error: "Missing appKey (token)", code: "TOKEN_MISSING" });
+    }
+
+    const isBlacklisted = await redis.get(`blacklist:${appKey}`);
+    if (isBlacklisted) {
+      return res.status(401).json({ error: "Sesi telah berakhir", code: "SESSION_REVOKED" });
     }
 
     let decoded;
     try {
       decoded = jwt.verify(appKey, process.env.JWT_SECRET);
-    } catch (err) {
-      return res.status(401).json({ error: "Invalid token" });
+    } catch {
+      return res.status(401).json({ error: "Invalid token", code: "TOKEN_EXPIRED" });
     }
 
     const userId = decoded.id;
+    const state = await getUserAuthState(userId);
+    if (!state.exists || state.banned) {
+      return res.status(401).json({ error: "Akun ini telah diblokir", code: "ACCOUNT_BANNED" });
+    }
+    if (Number(decoded.tv ?? 0) !== state.tokenVersion) {
+      return res.status(401).json({ error: "Sesi telah diakhiri", code: "SESSION_REVOKED" });
+    }
 
     if (status === "offline") {
       // User closed player, shift last view back to remove from 'watching now'

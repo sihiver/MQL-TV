@@ -3,6 +3,7 @@ import {
   createUser,
   deleteUser,
   fetchUsers,
+  forceLogoutUser,
   setUserBanned,
   updateUser,
 } from "../api/users";
@@ -35,6 +36,7 @@ export default function UsersPage() {
   const [filter, setFilter] = useState("Semua");
   const [selected, setSelected] = useState(null);
   const [confirmBan, setConfirmBan] = useState(null);
+  const [confirmLogout, setConfirmLogout] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -108,6 +110,19 @@ export default function UsersPage() {
       setUsers((p) => p.map((u) => (u.id === updated.id ? updated : u)));
       if (selected?.id === updated.id) setSelected(updated);
       setConfirmBan(null);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const handleForceLogout = async (user) => {
+    try {
+      const res = await forceLogoutUser(user.id);
+      if (res?.user) {
+        setUsers((p) => p.map((u) => (u.id === res.user.id ? res.user : u)));
+        if (selected?.id === res.user.id) setSelected(res.user);
+      }
+      setConfirmLogout(null);
     } catch (e) {
       setError(e.message);
     }
@@ -271,6 +286,7 @@ export default function UsersPage() {
                   <td style={{ padding: "12px 14px" }} onClick={(e) => e.stopPropagation()}>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       <ActionBtn onClick={() => openEdit(u)} label="✏" color="#63B3ED" />
+                      <ActionBtn onClick={() => setConfirmLogout(u)} label="🚪" color="#F6AD55" />
                       <ActionBtn
                         onClick={() => setConfirmBan(u)}
                         label={u.status === "banned" ? "✓" : "🚫"}
@@ -349,6 +365,9 @@ export default function UsersPage() {
           <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 8 }}>
             <button type="button" onClick={() => openEdit(selected)} style={panelBtnStyle("#63B3ED")}>
               ✏ Edit User
+            </button>
+            <button type="button" onClick={() => setConfirmLogout(selected)} style={panelBtnStyle("#F6AD55")}>
+              🚪 Logout Paksa Sesi
             </button>
             <button type="button" onClick={() => setConfirmBan(selected)} style={panelBtnStyle(selected.status === "banned" ? "#68D391" : "#FC8181")}>
               {selected.status === "banned" ? "✓ Aktifkan Akun" : "🚫 Ban Akun"}
@@ -469,6 +488,26 @@ export default function UsersPage() {
               Ya
             </button>
             <button type="button" onClick={() => setConfirmBan(null)} style={{ flex: 1, ...panelBtnStyle("#888") }}>
+              Batal
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {confirmLogout && (
+        <Modal title="Logout Paksa Perangkat?" onClose={() => setConfirmLogout(null)}>
+          <p style={{ fontSize: 13, color: "#aaa", marginBottom: 20 }}>
+            Akhiri seluruh sesi login aktif untuk <strong>{confirmLogout.name}</strong> ({confirmLogout.email})? Perangkat TV user harus login ulang.
+          </p>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button
+              type="button"
+              onClick={() => handleForceLogout(confirmLogout)}
+              style={{ flex: 1, background: "#F6AD55", border: "none", color: "#111", borderRadius: 10, padding: 12, fontWeight: 800, cursor: "pointer" }}
+            >
+              Ya, Logout Paksa
+            </button>
+            <button type="button" onClick={() => setConfirmLogout(null)} style={{ flex: 1, ...panelBtnStyle("#888") }}>
               Batal
             </button>
           </div>

@@ -1,7 +1,12 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { db } from "../../config/database.js";
-import { applyUserBanState } from "../../services/userBan.js";
+import {
+  applyUserBanState,
+  cleanupDeletedUserAuth,
+  invalidateUserAuthState,
+  revokeAllUserSessions,
+} from "../../services/userBan.js";
 
 const router = Router();
 
@@ -92,7 +97,7 @@ router.post("/", async (req, res, next) => {
       return res.status(400).json({ error: "Nama, email, dan password wajib diisi" });
     }
 
-    const exists = await db.query("SELECT id FROM users WHERE email = $1", [email.trim()]);
+    const exists = await db.query("SELECT id FROM users WHERE email = $1", [email.trim().toLowerCase()]);
     if (exists.rows.length) return res.status(409).json({ error: "Email sudah terdaftar" });
 
     const hash = await bcrypt.hash(password, 12);
@@ -149,11 +154,17 @@ router.put("/:id", async (req, res, next) => {
       ],
     );
 
-    const devices = await db.query("SELECT COUNT(*)::int AS c FROM devices WHERE user_id = $1", [id]);
-    const user = mapUser({ ...result.rows[0], devices: devices.rows[0].c });
     if (typeof banned === "boolean") {
       await applyUserBanState(id, banned);
+    } else if (hash) {
+      // Password diubah manual oleh admin → cabut seluruh sesi lama
+      await revokeAllUserSessions(id);
+    } else {
+      await invalidateUserAuthState(id);
     }
+
+    const devices = await db.query("SELECT COUNT(*)::int AS c FROM devices WHERE user_id = $1", [id]);
+    const user = mapUser({ ...result.rows[0], devices: devices.rows[0].c });
     res.json(user);
   } catch (err) {
     next(err);
@@ -182,11 +193,34 @@ router.patch("/:id/ban", async (req, res, next) => {
   }
 });
 
+// POST /api/admin/users/:id/logout — logout paksa seluruh sesi perangkat user dari backend
+router.post("/:id/logout", async (req, res, next) => {
+  try {
+    const current = await db.query(
+      "SELECT id, name, email, plan, role, banned, created_at FROM users WHERE id = $1",
+      [req.params.id],
+    );
+    if (!current.rows.length) return res.status(404).json({ error: "User tidak ditemukan" });
+
+    await revokeAllUserSessions(req.params.id);
+    await db.query("DELETE FROM devices WHERE user_id = $1", [req.params.id]);
+
+    res.json({
+      success: true,
+      message: "Seluruh sesi perangkat user telah di-logout",
+      user: mapUser({ ...current.rows[0], devices: 0 }),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // DELETE /api/admin/users/:id
 router.delete("/:id", async (req, res, next) => {
   try {
     const result = await db.query("DELETE FROM users WHERE id = $1 RETURNING id", [req.params.id]);
     if (!result.rows.length) return res.status(404).json({ error: "User tidak ditemukan" });
+    await cleanupDeletedUserAuth(req.params.id);
     res.json({ success: true, id: result.rows[0].id });
   } catch (err) {
     next(err);

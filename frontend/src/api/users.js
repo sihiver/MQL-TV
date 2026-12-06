@@ -36,3 +36,9 @@ export function setUserBanned(id, banned) {
     body: JSON.stringify({ banned }),
   });
 }
+
+export function forceLogoutUser(id) {
+  return apiFetch(`/api/admin/users/${id}/logout`, {
+    method: "POST",
+  });
+}
