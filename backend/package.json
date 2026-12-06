@@ -21,6 +21,7 @@
         "db:migrate-app-updates": "node scripts/migrate-009-app-updates.js",
         "db:migrate-refresh-tokens": "node scripts/migrate-011-refresh-tokens.js",
         "db:migrate-session-control": "node scripts/migrate-012-session-control.js",
+        "db:migrate-watch-duration": "node scripts/migrate-013-channel-views-started-at.js",
         "epg:sync": "node scripts/sync-epg.js",
         "db:fix-stream-urls": "node scripts/fix-stream-urls.js",
         "db:fix-subscription-years": "node scripts/fix-subscription-years.js"

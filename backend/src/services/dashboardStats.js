@@ -1,15 +1,16 @@
 import { db } from "../config/database.js";
-import { WATCH_ACTIVE_MINUTES } from "./channelViews.js";
+import { ensureChannelViewsSchema, WATCH_ACTIVE_MINUTES } from "./channelViews.js";
 
-function timeAgoId(date) {
-  const sec = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
-  if (sec < 60) return `${sec} dtk lalu`;
+function formatWatchDuration(startedAt) {
+  const sec = Math.max(1, Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000));
+  if (sec < 60) return `${sec} dtk`;
   const min = Math.floor(sec / 60);
-  if (min < 60) return `${min} mnt lalu`;
+  if (min < 60) return `${min} mnt`;
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr} jam lalu`;
+  const remMin = min % 60;
+  if (hr < 24) return remMin > 0 ? `${hr} jam ${remMin} mnt` : `${hr} jam`;
   const day = Math.floor(hr / 24);
-  return `${day} hari lalu`;
+  return `${day} hari`;
 }
 
 function formatUptime(seconds) {
@@ -36,6 +37,7 @@ function fillSeries(rows, key = "value", length = 12) {
 }
 
 export async function getDashboardStats() {
+  await ensureChannelViewsSchema(db);
   const [
     totals,
     newUsersToday,
@@ -124,6 +126,7 @@ export async function getDashboardStats() {
               u.name AS user_name,
               u.email AS user_email,
               c.name AS channel_name,
+              COALESCE(cv.started_at, cv.viewed_at) AS started_at,
               cv.viewed_at
        FROM channel_views cv
        JOIN users u ON u.id = cv.user_id
@@ -183,7 +186,8 @@ export async function getDashboardStats() {
       user: row.user_name,
       email: row.user_email,
       channel: row.channel_name,
-      since: timeAgoId(row.viewed_at),
+      since: formatWatchDuration(row.started_at),
+      startedAt: row.started_at,
     })),
   };
 }

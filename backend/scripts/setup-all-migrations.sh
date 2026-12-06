@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 echo "=== Migrasi 001 (init) ==="
 npm run db:migrate || true
 
-echo "=== Migrasi 002-012 ==="
+echo "=== Migrasi 002-013 ==="
 npm run db:migrate-packages
 npm run db:migrate-channels
 npm run db:migrate-package-channels
@@ -17,6 +17,7 @@ npm run db:migrate-settings
 npm run db:migrate-app-updates
 npm run db:migrate-refresh-tokens
 npm run db:migrate-session-control
+npm run db:migrate-watch-duration
 
 echo "=== Seed ==="
 npm run db:seed-users

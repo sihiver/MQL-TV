@@ -1,9 +1,28 @@
+import { db as defaultDb } from "../config/database.js";
 import { redis } from "../config/redis.js";
 
 /** Jendela "sedang menonton" di dashboard (harus ada ping dalam interval ini).
- *  App Android mengirim ping tiap 60 detik; 5 menit memberikan toleransi 4 ping gagal
+ *  App Android mengirim ping tiap 30–60 detik; 5 menit memberikan toleransi ping gagal
  *  sebelum user menghilang dari dashboard — cukup aman di lingkungan produksi. */
 export const WATCH_ACTIVE_MINUTES = 5;
+
+let schemaReadyPromise = null;
+
+export function ensureChannelViewsSchema(db = defaultDb) {
+  if (!schemaReadyPromise) {
+    schemaReadyPromise = db
+      .query(`
+        ALTER TABLE channel_views
+        ADD COLUMN IF NOT EXISTS started_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+      `)
+      .catch((err) => {
+        console.warn("Notice: channel_views.started_at check:", err.message);
+      });
+  }
+  return schemaReadyPromise;
+}
+
+ensureChannelViewsSchema();
 
 /** Hapus cache trending setelah ada tontonan baru agar unggulan langsung ter-update. */
 export async function invalidateTrendingCache() {
@@ -12,15 +31,46 @@ export async function invalidateTrendingCache() {
 }
 
 /**
+ * Cek apakah user saat ini sedang aktif menonton channel yang sama tanpa jeda (> WATCH_ACTIVE_MINUTES)
+ * dan tanpa berpindah dari channel lain.
+ */
+async function isContinuingSameActiveChannel(db, userId, channelId) {
+  const lastRes = await db.query(
+    `SELECT channel_id,
+            (viewed_at > NOW() - make_interval(mins => $2::int)) AS is_active
+     FROM channel_views
+     WHERE user_id = $1
+     ORDER BY viewed_at DESC
+     LIMIT 1`,
+    [userId, WATCH_ACTIVE_MINUTES],
+  );
+  if (!lastRes.rows.length) return false;
+  const last = lastRes.rows[0];
+  return Boolean(last.is_active && Number(last.channel_id) === Number(channelId));
+}
+
+/**
  * Catat mulai tontonan (analytics: maks. 1 baris baru per user+channel per 30 menit).
+ * Jika user berpindah channel atau baru mulai lagi setelah offline, `started_at` di-reset ke NOW(),
+ * sedangkan jika hanya reconnect/heartbeat di channel yang sama, `started_at` dipertahankan.
  */
 export async function recordChannelView(db, userId, channelId) {
+  await ensureChannelViewsSchema(db);
+  const continuingSame = await isContinuingSameActiveChannel(db, userId, channelId);
+
   const updated = await db.query(
-    `UPDATE channel_views SET viewed_at = NOW()
-     WHERE channel_id = $1 AND user_id = $2
-       AND viewed_at > NOW() - INTERVAL '30 minutes'
+    `UPDATE channel_views
+     SET viewed_at = NOW(),
+         started_at = CASE WHEN $3::boolean THEN COALESCE(started_at, viewed_at) ELSE NOW() END
+     WHERE id = (
+       SELECT id FROM channel_views
+       WHERE channel_id = $1 AND user_id = $2
+         AND viewed_at > NOW() - INTERVAL '30 minutes'
+       ORDER BY viewed_at DESC
+       LIMIT 1
+     )
      RETURNING id`,
-    [channelId, userId],
+    [channelId, userId, continuingSame],
   );
   if (updated.rowCount > 0) {
     invalidateTrendingCache().catch(() => {});
@@ -28,8 +78,8 @@ export async function recordChannelView(db, userId, channelId) {
   }
 
   const inserted = await db.query(
-    `INSERT INTO channel_views (channel_id, user_id)
-     SELECT $1, $2
+    `INSERT INTO channel_views (channel_id, user_id, started_at, viewed_at)
+     SELECT $1, $2, NOW(), NOW()
      WHERE NOT EXISTS (
        SELECT 1 FROM channel_views
        WHERE channel_id = $1
@@ -44,19 +94,38 @@ export async function recordChannelView(db, userId, channelId) {
   }
 }
 
-/** Perpanjang sesi tontonan aktif (dipanggil berkala dari app TV). */
+/**
+ * Perpanjang sesi tontonan aktif (dipanggil berkala tiap 30–60 detik dari app TV).
+ * Mempertahankan `started_at` awal selama user masih menonton channel yang sama!
+ */
 export async function touchChannelView(db, userId, channelId) {
+  await ensureChannelViewsSchema(db);
+  const continuingSame = await isContinuingSameActiveChannel(db, userId, channelId);
+
+  // Jika user sedang menonton channel yang sama (walau sudah >30 menit nonstop!),
+  // perbarui baris aktif terakhir agar `started_at` tetap utuh dari awal mulai menonton.
   const updated = await db.query(
-    `UPDATE channel_views SET viewed_at = NOW()
-     WHERE channel_id = $1 AND user_id = $2
-       AND viewed_at > NOW() - INTERVAL '30 minutes'
+    `UPDATE channel_views
+     SET viewed_at = NOW(),
+         started_at = CASE WHEN $3::boolean THEN COALESCE(started_at, viewed_at) ELSE NOW() END
+     WHERE id = (
+       SELECT id FROM channel_views
+       WHERE channel_id = $1 AND user_id = $2
+         AND (
+           ($3::boolean AND viewed_at > NOW() - make_interval(mins => $4::int))
+           OR viewed_at > NOW() - INTERVAL '30 minutes'
+         )
+       ORDER BY viewed_at DESC
+       LIMIT 1
+     )
      RETURNING id`,
-    [channelId, userId],
+    [channelId, userId, continuingSame, WATCH_ACTIVE_MINUTES],
   );
   if (updated.rowCount > 0) return;
 
   await db.query(
-    `INSERT INTO channel_views (channel_id, user_id) VALUES ($1, $2)`,
+    `INSERT INTO channel_views (channel_id, user_id, started_at, viewed_at)
+     VALUES ($1, $2, NOW(), NOW())`,
     [channelId, userId],
   );
 }
@@ -75,7 +144,7 @@ export async function clearChannelView(db, userId) {
        WHERE user_id = $2 
        ORDER BY viewed_at DESC LIMIT 1
      )`,
-    [WATCH_ACTIVE_MINUTES, userId]
+    [WATCH_ACTIVE_MINUTES, userId],
   );
 }
 
