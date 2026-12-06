@@ -56,7 +56,7 @@ router.get("/categories/list", async (_req, res, next) => {
 // POST /api/admin/channels/import/m3u — body: { content?, url?, mode? }
 router.post("/import/m3u", async (req, res, next) => {
   try {
-    const mode = req.body.mode === "append" ? "append" : "replace";
+    const mode = req.body.mode === "replace" ? "replace" : "append";
     const { content, url } = req.body;
 
     const result = await importM3uChannels({ content, url, mode });
@@ -72,7 +72,7 @@ router.post("/import/m3u", async (req, res, next) => {
 // POST /api/admin/channels/import — body: full gvision JSON
 router.post("/import", async (req, res, next) => {
   try {
-    const mode = req.body.mode === "append" ? "append" : "replace";
+    const mode = req.body.mode === "replace" ? "replace" : "append";
     const payload = req.body.data ?? req.body;
 
     const result = await importGvisionChannels(payload, { mode });

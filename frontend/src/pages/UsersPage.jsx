@@ -163,7 +163,7 @@ export default function UsersPage() {
                 border: "1px solid rgba(255,255,255,0.1)",
               }}
             >
-              <span style={{ color: "#888" }}>🔍</span>
+              <i className="bi bi-search" aria-hidden="true" style={{ color: "#888" }} />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -285,14 +285,15 @@ export default function UsersPage() {
                   <td style={{ padding: "12px 14px", fontSize: 11, color: "#888" }}>{u.joined}</td>
                   <td style={{ padding: "12px 14px" }} onClick={(e) => e.stopPropagation()}>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      <ActionBtn onClick={() => openEdit(u)} label="✏" color="#63B3ED" />
-                      <ActionBtn onClick={() => setConfirmLogout(u)} label="🚪" color="#F6AD55" />
+                      <ActionBtn onClick={() => openEdit(u)} icon="bi-pencil-square" title="Edit User" color="#63B3ED" />
+                      <ActionBtn onClick={() => setConfirmLogout(u)} icon="bi-box-arrow-right" title="Logout Paksa Sesi" color="#F6AD55" />
                       <ActionBtn
                         onClick={() => setConfirmBan(u)}
-                        label={u.status === "banned" ? "✓" : "🚫"}
+                        icon={u.status === "banned" ? "bi-check-lg" : "bi-slash-circle"}
+                        title={u.status === "banned" ? "Aktifkan Akun" : "Ban Akun"}
                         color={u.status === "banned" ? "#68D391" : "#FC8181"}
                       />
-                      <ActionBtn onClick={() => setConfirmDelete(u)} label="🗑" color="#FC8181" />
+                      <ActionBtn onClick={() => setConfirmDelete(u)} icon="bi-trash3" title="Hapus User" color="#FC8181" />
                     </div>
                   </td>
                 </tr>
@@ -316,8 +317,8 @@ export default function UsersPage() {
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
             <div style={{ fontSize: 11, color: "#FF6B35", letterSpacing: 2 }}>DETAIL USER</div>
-            <button type="button" onClick={() => setSelected(null)} style={{ background: "none", border: "none", color: "#888", fontSize: 16, cursor: "pointer" }}>
-              ✕
+            <button type="button" onClick={() => setSelected(null)} aria-label="Tutup panel" style={{ background: "none", border: "none", color: "#888", fontSize: 16, cursor: "pointer" }}>
+              <i className="bi bi-x-lg" aria-hidden="true" />
             </button>
           </div>
           <div style={{ textAlign: "center", marginBottom: 20 }}>
@@ -343,7 +344,7 @@ export default function UsersPage() {
             </div>
           </div>
           {[
-            { label: "Status", value: selected.status === "active" ? "✅ Aktif" : "🚫 Dibanned" },
+            { label: "Status", value: selected.status === "active" ? "Aktif" : "Dibanned" },
             { label: "Role", value: selected.role || "user" },
             { label: "Bergabung", value: selected.joined },
             { label: "Perangkat", value: `${selected.devices} / 3` },
@@ -364,16 +365,20 @@ export default function UsersPage() {
           ))}
           <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 8 }}>
             <button type="button" onClick={() => openEdit(selected)} style={panelBtnStyle("#63B3ED")}>
-              ✏ Edit User
+              <i className="bi bi-pencil-square" aria-hidden="true" style={{ marginRight: 6 }} />
+              Edit User
             </button>
             <button type="button" onClick={() => setConfirmLogout(selected)} style={panelBtnStyle("#F6AD55")}>
-              🚪 Logout Paksa Sesi
+              <i className="bi bi-box-arrow-right" aria-hidden="true" style={{ marginRight: 6 }} />
+              Logout Paksa Sesi
             </button>
             <button type="button" onClick={() => setConfirmBan(selected)} style={panelBtnStyle(selected.status === "banned" ? "#68D391" : "#FC8181")}>
-              {selected.status === "banned" ? "✓ Aktifkan Akun" : "🚫 Ban Akun"}
+              <i className={`bi ${selected.status === "banned" ? "bi-check-lg" : "bi-slash-circle"}`} aria-hidden="true" style={{ marginRight: 6 }} />
+              {selected.status === "banned" ? "Aktifkan Akun" : "Ban Akun"}
             </button>
             <button type="button" onClick={() => setConfirmDelete(selected)} style={panelBtnStyle("#FC8181")}>
-              🗑 Hapus User
+              <i className="bi bi-trash3" aria-hidden="true" style={{ marginRight: 6 }} />
+              Hapus User
             </button>
           </div>
         </div>

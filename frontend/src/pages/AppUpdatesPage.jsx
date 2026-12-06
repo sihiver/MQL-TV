@@ -86,7 +86,10 @@ export default function AppUpdatesPage() {
       </div>
 
       <div className="ota-card">
-        <h2 className="ota-card-title">🚀 Publikasi Versi Baru</h2>
+        <h2 className="ota-card-title">
+          <i className="bi bi-cloud-arrow-up-fill" aria-hidden="true" />
+          <span>Publikasi Versi Baru</span>
+        </h2>
         <form onSubmit={handleSubmit}>
           <div className="ota-form-grid">
             <div className="ota-form-group full-width" style={{ gridColumn: "1 / -1", marginBottom: "10px" }}>
@@ -137,7 +140,8 @@ export default function AppUpdatesPage() {
                   onChange={(e) => setApkFile(e.target.files[0])}
                 />
                 <div className="ota-file-text">
-                  {apkFile ? `📄 ${apkFile.name}` : "📂 Klik di sini untuk memilih file APK"}
+                  <i className={`bi ${apkFile ? "bi-file-earmark-check-fill" : "bi-folder2-open"}`} aria-hidden="true" />
+                  <span>{apkFile ? apkFile.name : "Klik di sini untuk memilih file APK"}</span>
                 </div>
               </label>
             </div>
@@ -159,7 +163,10 @@ export default function AppUpdatesPage() {
               checked={form.isForceUpdate}
               onChange={(e) => setForm({ ...form, isForceUpdate: e.target.checked })}
             />
-            <span className="ota-checkbox-label">⚠️ Force Update (Wajib Diinstal oleh Pengguna)</span>
+            <span className="ota-checkbox-label">
+              <i className="bi bi-exclamation-triangle-fill" aria-hidden="true" />
+              <span>Force Update (Wajib Diinstal oleh Pengguna)</span>
+            </span>
           </label>
 
           <button
@@ -167,7 +174,8 @@ export default function AppUpdatesPage() {
             disabled={uploading}
             className="ota-btn-submit"
           >
-            {uploading ? "⏳ Mengunggah..." : "✨ Publikasikan Update"}
+            <i className={`bi ${uploading ? "bi-hourglass-split" : "bi-upload"}`} aria-hidden="true" />
+            <span>{uploading ? "Mengunggah..." : "Publikasikan Update"}</span>
           </button>
         </form>
       </div>

@@ -26,9 +26,7 @@ const EMPTY_STATS = {
 };
 
 function formatRevenue(n) {
-  if (n >= 1_000_000) return `Rp ${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1000) return fmtRp(n);
-  return `Rp ${n}`;
+  return fmtRp(n);
 }
 
 function revenueSubLabel(changePercent, mrr) {
@@ -82,7 +80,7 @@ export default function DashboardPage({ apiOnline }) {
       label: "Total User",
       value: fmt(s.totalUsers),
       sub: `+${s.newUsersToday} hari ini`,
-      icon: "👥",
+      icon: "bi-people-fill",
       color: "#FF6B35",
       chart: charts.users?.length ? charts.users : [0],
     },
@@ -90,7 +88,7 @@ export default function DashboardPage({ apiOnline }) {
       label: "Stream Aktif",
       value: fmt(s.activeStreams),
       sub: s.totalUsers > 0 ? `${Math.round((s.activeStreams / s.totalUsers) * 100)}% user (30 mnt)` : "30 menit terakhir",
-      icon: "📡",
+      icon: "bi-broadcast",
       color: "#63B3ED",
       chart: charts.streams?.length ? charts.streams : [0],
     },
@@ -101,7 +99,7 @@ export default function DashboardPage({ apiOnline }) {
         s.channelEntries > s.totalChannels
           ? `${fmt(s.liveChannels)} live · ${fmt(s.channelEntries)} entri DB`
           : `${fmt(s.liveChannels)} live`,
-      icon: "📺",
+      icon: "bi-tv-fill",
       color: "#68D391",
       chart: charts.channels?.length ? charts.channels : [0],
     },
@@ -109,7 +107,7 @@ export default function DashboardPage({ apiOnline }) {
       label: "Revenue Bulan Ini",
       value: formatRevenue(s.revenueMonth),
       sub: revenueSubLabel(s.revenueChangePercent, s.mrr),
-      icon: "💰",
+      icon: "bi-cash-stack",
       color: "#F6AD55",
       chart: charts.revenue?.length ? charts.revenue : [0],
     },
@@ -135,7 +133,8 @@ export default function DashboardPage({ apiOnline }) {
             color: "#FC8181",
           }}
         >
-          ⚠ Tidak dapat menjangkau backend — cek VITE_API_URL (frontend/.env), backend harus jalan, dan
+          <i className="bi bi-exclamation-triangle-fill" aria-hidden="true" style={{ marginRight: 6 }} />
+          Tidak dapat menjangkau backend — cek VITE_API_URL (frontend/.env), backend harus jalan, dan
           URL admin ini harus ada di ALLOWED_ORIGINS (backend/.env). Dev: npm run dev (proxy Vite).
         </div>
       )}
@@ -209,7 +208,9 @@ export default function DashboardPage({ apiOnline }) {
                     <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: -0.5 }}>{c.value}</div>
                     <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>{c.sub}</div>
                   </div>
-                  <span style={{ fontSize: 22 }}>{c.icon}</span>
+                  <span style={{ fontSize: 20, color: c.color }}>
+                    <i className={`bi ${c.icon}`} aria-hidden="true" />
+                  </span>
                 </div>
                 <Sparkline data={c.chart} color={c.color} height={36} />
               </div>

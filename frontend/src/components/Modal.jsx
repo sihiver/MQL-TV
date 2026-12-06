@@ -1,48 +1,51 @@
+import { useEffect, useId, useRef } from "react";
+
 export default function Modal({ title, children, onClose }) {
+  const dialogRef = useRef(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    if (!dlg.open) {
+      dlg.showModal();
+    }
+    return () => {
+      if (dlg.open) dlg.close();
+    };
+  }, []);
+
+  const handleBackdropClick = (e) => {
+    if (e.target === dialogRef.current) {
+      onClose?.();
+    }
+  };
+
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.75)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      className="admin-dialog"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose?.();
       }}
-      onClick={onClose}
+      onClick={handleBackdropClick}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          background: "#0e0e1a",
-          border: "1px solid rgba(255,255,255,0.1)",
-          borderRadius: 20,
-          padding: "28px 32px",
-          width: 480,
-          maxWidth: "90vw",
-          boxShadow: "0 40px 100px rgba(0,0,0,0.8)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 24,
-          }}
-        >
-          <div style={{ fontSize: 17, fontWeight: 800 }}>{title}</div>
+      <div className="admin-dialog__panel" onClick={(e) => e.stopPropagation()}>
+        <div className="admin-dialog__header">
+          <h2 id={titleId} className="admin-dialog__title">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            style={{ background: "none", border: "none", color: "#888", fontSize: 20, cursor: "pointer" }}
+            aria-label="Tutup dialog"
+            className="admin-dialog__close"
           >
-            ✕
+            <i className="bi bi-x-lg" aria-hidden="true" />
           </button>
         </div>
-        {children}
+        <div className="admin-dialog__body">{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -189,7 +189,7 @@ export default function SubscriptionsPage() {
               border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
-            <span style={{ color: "#888" }}>🔍</span>
+            <i className="bi bi-search" aria-hidden="true" style={{ color: "#888" }} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -330,9 +330,9 @@ export default function SubscriptionsPage() {
                 <td style={{ padding: "13px 16px", fontSize: 13, color: "#ccc" }}>{s.maxDevices}</td>
                 <td style={{ padding: "13px 16px" }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    <ActionBtn onClick={() => handleRenew(s)} label="↻" color="#68D391" />
-                    <ActionBtn onClick={() => openEdit(s)} label="✏" color="#63B3ED" />
-                    <ActionBtn onClick={() => setConfirmDelete(s)} label="🗑" color="#FC8181" />
+                    <ActionBtn onClick={() => handleRenew(s)} icon="bi-arrow-clockwise" title="Perpanjang 30 hari" color="#68D391" />
+                    <ActionBtn onClick={() => openEdit(s)} icon="bi-pencil-square" title="Edit Subscription" color="#63B3ED" />
+                    <ActionBtn onClick={() => setConfirmDelete(s)} icon="bi-trash3" title="Hapus Subscription" color="#FC8181" />
                   </div>
                 </td>
               </tr>

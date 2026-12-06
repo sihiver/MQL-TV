@@ -32,8 +32,8 @@ export function AuthProvider({ children }) {
         setUser(me);
       }
     } catch {
-      clearSession();
-      setUser(null);
+      // Jangan hapus sesi jika hanya gangguan jaringan/backend sementara;
+      // token 401 sudah ditangani oleh apiFetch via event "auth:logout".
     } finally {
       setLoading(false);
     }
@@ -48,11 +48,13 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const data = await loginAdmin(email, password);
+    localStorage.removeItem("admin_page");
     setUser(data.user);
     return data.user;
   };
 
   const logout = async () => {
+    localStorage.removeItem("admin_page");
     await apiLogout();
     setUser(null);
   };

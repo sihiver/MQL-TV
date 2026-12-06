@@ -51,7 +51,7 @@ export default function ChannelsPage() {
   const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [importFormat, setImportFormat] = useState("json");
-  const [importMode, setImportMode] = useState("replace");
+  const [importMode, setImportMode] = useState("append");
   const [m3uUrl, setM3uUrl] = useState("");
   const [m3uText, setM3uText] = useState("");
   const [importing, setImporting] = useState(false);
@@ -388,7 +388,7 @@ export default function ChannelsPage() {
               border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
-            <span style={{ color: "#888" }}>🔍</span>
+            <i className="bi bi-search" aria-hidden="true" style={{ color: "#888" }} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -407,6 +407,7 @@ export default function ChannelsPage() {
             type="button"
             onClick={() => {
               setShowImport(true);
+              setImportMode("append");
               setImportResult(null);
               setM3uUrl("");
               setM3uText("");
@@ -422,7 +423,8 @@ export default function ChannelsPage() {
               cursor: "pointer",
             }}
           >
-            ⬆ Import JSON / M3U
+            <i className="bi bi-upload" aria-hidden="true" style={{ marginRight: 6 }} />
+            Import JSON / M3U
           </button>
           <button
             type="button"
@@ -454,7 +456,8 @@ export default function ChannelsPage() {
               cursor: "pointer",
             }}
           >
-            🗑 Hapus Duplikat
+            <i className="bi bi-trash3" aria-hidden="true" style={{ marginRight: 6 }} />
+            Hapus Duplikat
           </button>
           <button
             type="button"
@@ -470,7 +473,8 @@ export default function ChannelsPage() {
               cursor: "pointer",
             }}
           >
-            🗑 Hapus Kategori ({filterCat === "Semua" ? "?" : filterCat})
+            <i className="bi bi-trash3" aria-hidden="true" style={{ marginRight: 6 }} />
+            Hapus Kategori ({filterCat === "Semua" ? "?" : filterCat})
           </button>
         </div>
       </div>
@@ -624,7 +628,7 @@ export default function ChannelsPage() {
                         }}
                       />
                     ) : (
-                      <span style={{ fontSize: 20 }}>📺</span>
+                      <i className="bi bi-tv" aria-hidden="true" style={{ fontSize: 18, color: "#64748b" }} />
                     )}
                     <span
                       style={{
@@ -660,14 +664,15 @@ export default function ChannelsPage() {
                 </td>
                 <td style={{ padding: "13px 16px" }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    <ActionBtn onClick={() => setPlayingChannel(ch)} label="📺" color="#48BB78" />
-                    <ActionBtn onClick={() => openEdit(ch)} label="✏" color="#63B3ED" />
+                    <ActionBtn onClick={() => setPlayingChannel(ch)} icon="bi-play-btn-fill" title="Putar Channel" color="#48BB78" />
+                    <ActionBtn onClick={() => openEdit(ch)} icon="bi-pencil-square" title="Edit Channel" color="#63B3ED" />
                     <ActionBtn
                       onClick={() => handleToggle(ch, "live")}
-                      label={ch.isLive ? "⏹" : "▶"}
+                      icon={ch.isLive ? "bi-stop-fill" : "bi-play-fill"}
+                      title={ch.isLive ? "Set Offline" : "Set Live"}
                       color="#F6AD55"
                     />
-                    <ActionBtn onClick={() => handleDelete(ch.id)} label="🗑" color="#FC8181" />
+                    <ActionBtn onClick={() => handleDelete(ch.id)} icon="bi-trash3" title="Hapus Channel" color="#FC8181" />
                   </div>
                 </td>
               </tr>
@@ -865,18 +870,18 @@ export default function ChannelsPage() {
             <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, fontSize: 13 }}>
               <input
                 type="radio"
-                checked={importMode === "replace"}
-                onChange={() => setImportMode("replace")}
-              />
-              Ganti semua (hapus channel lama)
-            </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-              <input
-                type="radio"
                 checked={importMode === "append"}
                 onChange={() => setImportMode("append")}
               />
               Tambahkan ke data yang ada
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+              <input
+                type="radio"
+                checked={importMode === "replace"}
+                onChange={() => setImportMode("replace")}
+              />
+              Ganti semua (hapus channel lama)
             </label>
           </div>
 

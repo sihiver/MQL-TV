@@ -28,7 +28,7 @@ export default function AdminApp() {
   const navigate = (id) => {
     localStorage.setItem("admin_page", id);
     setPage(id);
-    setIsMobileMenuOpen(false); // Close menu on mobile
+    setIsMobileMenuOpen(false);
   };
 
   const handleLogout = async () => {
@@ -36,121 +36,102 @@ export default function AdminApp() {
   };
 
   const NavTabs = ({ isMobile }) => (
-    <nav style={{ display: "flex", gap: isMobile ? 8 : 2, flexDirection: isMobile ? "column" : "row", marginLeft: isMobile ? 0 : 16, flexWrap: "wrap" }}>
-      {NAV_ITEMS.map((n) => (
-        <button
-          key={n.id}
-          type="button"
-          onClick={() => navigate(n.id)}
-          className={`nav-tab ${page === n.id ? "nav-tab--active" : ""}`}
-          style={isMobile ? { padding: "12px 16px", fontSize: 14 } : {}}
-        >
-          <span>{n.icon}</span>
-          <span>{n.label}</span>
-        </button>
-      ))}
+    <nav className={isMobile ? "nav-list nav-list--mobile" : "nav-list"} aria-label="Navigasi utama">
+      {NAV_ITEMS.map((n) => {
+        const active = page === n.id;
+        return (
+          <button
+            key={n.id}
+            type="button"
+            onClick={() => navigate(n.id)}
+            aria-current={active ? "page" : undefined}
+            className={`nav-tab ${active ? "nav-tab--active" : ""}`}
+          >
+            <i className={`bi ${n.icon}`} aria-hidden="true" />
+            <span>{n.label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 
   return (
     <div className="admin-app">
       <header className="admin-header">
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flex: 1, minWidth: 0 }}>
-          <button className="hamburger-btn" onClick={() => setIsMobileMenuOpen(true)}>
-            ☰
+        <div className="admin-header__left">
+          <button
+            type="button"
+            className="hamburger-btn"
+            aria-label="Buka menu navigasi"
+            aria-expanded={isMobileMenuOpen}
+            onClick={() => setIsMobileMenuOpen((v) => !v)}
+          >
+            <i className={`bi ${isMobileMenuOpen ? "bi-x-lg" : "bi-list"}`} aria-hidden="true" />
           </button>
-          <div style={{ flexShrink: 0 }}>
-            <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: 2 }}>NUSA</span>
-            <span style={{ color: "#FF6B35", fontSize: 14, fontWeight: 900 }}>VISION</span>
-            <span className="mobile-hide" style={{ fontSize: 10, color: "#555", marginLeft: 8, letterSpacing: 2, fontFamily: "monospace" }}>
-              ADMIN
-            </span>
+          <div className="brand-lockup">
+            <span className="brand-lockup__primary">MQL</span>
+            <span className="brand-lockup__accent">TV</span>
+            <span className="brand-lockup__tag mobile-hide">ADMIN</span>
           </div>
           <div className="nav-desktop">
             <NavTabs isMobile={false} />
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexShrink: 0 }}>
-          <div className="mobile-hide" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <div
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: 3,
-                background: apiOnline === false ? "#FC8181" : "#68D391",
-              }}
-            />
-            <span
-              style={{
-                fontSize: 11,
-                color: apiOnline === false ? "#FC8181" : "#68D391",
-                letterSpacing: 1,
-              }}
-            >
+
+        <div className="admin-header__right">
+          <div className="api-pill mobile-hide">
+            <span className={`api-pill__dot ${apiOnline === false ? "is-offline" : "is-online"}`} />
+            <span className="api-pill__text">
               {apiOnline === false ? "API OFFLINE" : "API ONLINE"}
             </span>
           </div>
+
           <button
             type="button"
             onClick={() => setNotif(0)}
-            style={{ background: "none", border: "none", cursor: "pointer", position: "relative", fontSize: 18, color: "#888" }}
+            className="icon-btn"
+            aria-label="Notifikasi"
+            title="Notifikasi"
           >
-            🔔
+            <i className="bi bi-bell" aria-hidden="true" />
             {notifications > 0 && <span className="notif-badge">{notifications}</span>}
           </button>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div className="mobile-hide" style={{ textAlign: "right", lineHeight: 1.3 }}>
-              <div style={{ fontSize: 12, fontWeight: 700 }}>{user?.name}</div>
-              <div style={{ fontSize: 10, color: "#666" }}>{user?.email}</div>
+
+          <div className="user-chip">
+            <div className="mobile-hide user-chip__meta">
+              <div className="user-chip__name">{user?.name}</div>
+              <div className="user-chip__email">{user?.email}</div>
             </div>
             <div className="avatar" title={user?.name}>
               {user?.name?.[0]?.toUpperCase() || "A"}
             </div>
             <button
-              className="mobile-hide"
+              className="mobile-hide logout-btn"
               type="button"
               onClick={handleLogout}
               title="Keluar"
-              style={{
-                background: "rgba(255,255,255,0.06)",
-                border: "1px solid rgba(255,255,255,0.1)",
-                color: "#aaa",
-                borderRadius: 8,
-                padding: "6px 12px",
-                fontSize: 11,
-                cursor: "pointer",
-              }}
             >
-              Keluar
+              <i className="bi bi-box-arrow-right" aria-hidden="true" />
+              <span>Keluar</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Nav Overlay */}
       {isMobileMenuOpen && (
         <div className="nav-mobile-overlay" onClick={() => setIsMobileMenuOpen(false)}>
           <div className="nav-mobile-menu" onClick={(e) => e.stopPropagation()}>
-            <div style={{ padding: "0 16px 16px 16px", borderBottom: "1px solid rgba(255,255,255,0.05)", marginBottom: 8 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>{user?.name}</div>
-              <div style={{ fontSize: 12, color: "#888" }}>{user?.email}</div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                style={{
-                  marginTop: 12,
-                  width: "100%",
-                  background: "rgba(252,129,129,0.1)",
-                  border: "1px solid rgba(252,129,129,0.2)",
-                  color: "#fc8181",
-                  borderRadius: 8,
-                  padding: "8px 12px",
-                  fontSize: 12,
-                  cursor: "pointer",
-                  fontWeight: 700
-                }}
-              >
-                Keluar Aplikasi
+            <div className="nav-mobile-profile">
+              <div className="nav-mobile-profile__row">
+                <div className="avatar">{user?.name?.[0]?.toUpperCase() || "A"}</div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="user-chip__name">{user?.name}</div>
+                  <div className="user-chip__email">{user?.email}</div>
+                </div>
+              </div>
+              <button type="button" onClick={handleLogout} className="nav-mobile-logout">
+                <i className="bi bi-box-arrow-right" aria-hidden="true" />
+                <span>Keluar Aplikasi</span>
               </button>
             </div>
             <NavTabs isMobile={true} />

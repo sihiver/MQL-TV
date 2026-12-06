@@ -179,7 +179,7 @@ export default function PackagesPage() {
               border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
-            <span style={{ color: "#888" }}>🔍</span>
+            <i className="bi bi-search" aria-hidden="true" style={{ color: "#888" }} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}

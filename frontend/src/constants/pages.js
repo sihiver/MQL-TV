@@ -10,12 +10,12 @@ export const PAGES = {
 };
 
 export const NAV_ITEMS = [
-  { id: PAGES.DASHBOARD, icon: "⊞", label: "Dashboard" },
-  { id: PAGES.CHANNELS, icon: "📺", label: "Channel" },
-  { id: PAGES.EPG_MAPPING, icon: "📅", label: "EPG" },
-  { id: PAGES.USERS, icon: "👥", label: "Users" },
-  { id: PAGES.PACKAGES, icon: "📦", label: "Paket" },
-  { id: PAGES.SUBSCRIPTIONS, icon: "💳", label: "Subscription" },
-  { id: PAGES.APP_UPDATES, icon: "🚀", label: "Updates" },
-  { id: PAGES.SETTINGS, icon: "⚙️", label: "Konfigurasi" },
+  { id: PAGES.DASHBOARD, icon: "bi-grid-1x2-fill", label: "Dashboard" },
+  { id: PAGES.CHANNELS, icon: "bi-tv-fill", label: "Channel" },
+  { id: PAGES.EPG_MAPPING, icon: "bi-calendar2-week-fill", label: "EPG" },
+  { id: PAGES.USERS, icon: "bi-people-fill", label: "Users" },
+  { id: PAGES.PACKAGES, icon: "bi-box-seam-fill", label: "Paket" },
+  { id: PAGES.SUBSCRIPTIONS, icon: "bi-credit-card-2-front-fill", label: "Subscription" },
+  { id: PAGES.APP_UPDATES, icon: "bi-cloud-arrow-up-fill", label: "Updates" },
+  { id: PAGES.SETTINGS, icon: "bi-sliders", label: "Konfigurasi" },
 ];

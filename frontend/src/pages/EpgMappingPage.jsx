@@ -238,7 +238,14 @@ export default function EpgMappingPage() {
               cursor: autoMapping ? "wait" : "pointer",
             }}
           >
-            {autoMapping ? "Auto-map…" : "⚡ Auto-map nama"}
+            {autoMapping ? (
+              "Auto-map…"
+            ) : (
+              <>
+                <i className="bi bi-lightning-charge-fill" aria-hidden="true" style={{ marginRight: 6 }} />
+                Auto-map nama
+              </>
+            )}
           </button>
           <button
             type="button"
@@ -255,7 +262,14 @@ export default function EpgMappingPage() {
               cursor: syncing ? "wait" : "pointer",
             }}
           >
-            {syncing ? "Sync EPG…" : "🔄 Sync jadwal"}
+            {syncing ? (
+              "Sync EPG…"
+            ) : (
+              <>
+                <i className="bi bi-arrow-repeat" aria-hidden="true" style={{ marginRight: 6 }} />
+                Sync jadwal
+              </>
+            )}
           </button>
         </div>
       </div>

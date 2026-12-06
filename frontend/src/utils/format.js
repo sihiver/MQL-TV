@@ -6,4 +6,7 @@ export const fmt = (n) => {
   return new Intl.NumberFormat("id-ID").format(num);
 };
 
-export const fmtRp = (n) => `Rp ${(n / 1000).toFixed(0)}K`;
+export const fmtRp = (n) => {
+  const num = Number(n) || 0;
+  return `Rp ${new Intl.NumberFormat("id-ID").format(Math.round(num))}`;
+};

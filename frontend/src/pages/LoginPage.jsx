@@ -35,7 +35,12 @@ export default function LoginPage() {
         <p className="login-desc">Masuk dengan akun administrator untuk mengelola platform.</p>
 
         <form onSubmit={handleSubmit} className="login-form">
-          {error && <div className="login-error">{error}</div>}
+          {error && (
+            <div className="login-error">
+              <i className="bi bi-exclamation-triangle-fill" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
 
           <label className="login-label">
             EMAIL
@@ -66,9 +71,10 @@ export default function LoginPage() {
                 type="button"
                 className="login-pass-toggle"
                 onClick={() => setShowPass((v) => !v)}
+                aria-label={showPass ? "Sembunyikan password" : "Lihat password"}
                 tabIndex={-1}
               >
-                {showPass ? "🙈" : "👁"}
+                <i className={`bi ${showPass ? "bi-eye-slash" : "bi-eye"}`} aria-hidden="true" />
               </button>
             </div>
           </label>

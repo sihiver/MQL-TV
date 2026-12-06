@@ -121,12 +121,19 @@ export default function BackendSettingsPage() {
             cursor: "pointer",
           }}
         >
-          {saved ? "✓ Tersimpan" : "Simpan Perubahan"}
+          {saved ? (
+            <>
+              <i className="bi bi-check-lg" aria-hidden="true" style={{ marginRight: 6 }} />
+              Tersimpan
+            </>
+          ) : (
+            "Simpan Perubahan"
+          )}
         </button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-        <CfgCard title="🗄️ Database" color="#63B3ED">
+      <div className="admin-grid-2">
+        <CfgCard title={<><i className="bi bi-database-fill" aria-hidden="true" /> Database</>} color="#63B3ED">
           <CfgField label="PostgreSQL URL" value={cfg.dbUrl} onChange={(v) => set("dbUrl", v)} mono />
           <CfgField label="Redis URL" value={cfg.redisUrl} onChange={(v) => set("redisUrl", v)} mono />
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
@@ -144,7 +151,8 @@ export default function BackendSettingsPage() {
                 cursor: "pointer",
               }}
             >
-              🔗 Test Koneksi API
+              <i className="bi bi-link-45deg" aria-hidden="true" style={{ marginRight: 5 }} />
+              Test Koneksi API
             </button>
           </div>
           {dbTest && (
@@ -152,14 +160,14 @@ export default function BackendSettingsPage() {
           )}
         </CfgCard>
 
-        <CfgCard title="🔐 Autentikasi" color="#FF6B35">
+        <CfgCard title={<><i className="bi bi-shield-lock-fill" aria-hidden="true" /> Autentikasi</>} color="#FF6B35">
           <CfgSelect label="JWT Expiry" value={cfg.jwtExpiry} onChange={(v) => set("jwtExpiry", v)} opts={["1h", "6h", "1d", "7d", "30d"]} />
           <CfgSelect label="Stream Token Expiry" value={cfg.streamExpiry} onChange={(v) => set("streamExpiry", v)} opts={["1h", "3h", "6h", "12h", "24h"]} />
           <CfgToggle label="Wajib Verifikasi Email" value={cfg.requireEmailVerify} onChange={(v) => set("requireEmailVerify", v)} />
           <CfgToggle label="Izinkan Registrasi Baru" value={cfg.allowRegistration} onChange={(v) => set("allowRegistration", v)} />
         </CfgCard>
 
-        <CfgCard title="⚡ Batas & Rate Limit" color="#68D391">
+        <CfgCard title={<><i className="bi bi-lightning-charge-fill" aria-hidden="true" /> Batas & Rate Limit</>} color="#68D391">
           <CfgField label="Maks Perangkat per User (default)" value={cfg.maxDevices} onChange={(v) => set("maxDevices", v)} type="number" />
           <CfgField label="Rate Limit (req/menit per IP)" value={cfg.rateLimit} onChange={(v) => set("rateLimit", v)} type="number" />
           <div style={{ fontSize: 10, color: "#666", marginTop: 8, lineHeight: 1.5 }}>
@@ -167,7 +175,7 @@ export default function BackendSettingsPage() {
           </div>
         </CfgCard>
 
-        <CfgCard title="📺 EPG (epg.pw)" color="#F6AD55">
+        <CfgCard title={<><i className="bi bi-tv-fill" aria-hidden="true" /> EPG (epg.pw)</>} color="#F6AD55">
           <CfgField
             label="URL XMLTV"
             value={epgInfo?.sourceUrl || "https://epg.pw/xmltv/epg_ID.xml"}
@@ -227,19 +235,26 @@ export default function BackendSettingsPage() {
               cursor: epgSyncing ? "wait" : "pointer",
             }}
           >
-            {epgSyncing ? "Menyinkronkan EPG…" : "🔄 Sync EPG Indonesia sekarang"}
+            {epgSyncing ? (
+              "Menyinkronkan EPG…"
+            ) : (
+              <>
+                <i className="bi bi-arrow-repeat" aria-hidden="true" style={{ marginRight: 6 }} />
+                Sync EPG Indonesia sekarang
+              </>
+            )}
           </button>
           <div style={{ fontSize: 10, color: "#666", marginTop: 8 }}>
             Sumber: epg.pw · Jadwal 1 hari lalu s/d 8 hari ke depan
           </div>
         </CfgCard>
 
-        <CfgCard title="🔄 Sinkronisasi" color="#9AE6B4">
+        <CfgCard title={<><i className="bi bi-arrow-repeat" aria-hidden="true" /> Sinkronisasi</>} color="#9AE6B4">
           <CfgSelect label="Interval Sync EPG (cron)" value={cfg.epgSync} onChange={(v) => set("epgSync", v)} opts={["1h", "3h", "6h", "12h", "24h"]} />
           <CfgSelect label="Refresh M3U Playlist" value={cfg.m3uRefresh} onChange={(v) => set("m3uRefresh", v)} opts={["1h", "6h", "12h", "24h"]} />
         </CfgCard>
 
-        <CfgCard title="🛠️ Mode Sistem" color="#FC8181">
+        <CfgCard title={<><i className="bi bi-tools" aria-hidden="true" /> Mode Sistem</>} color="#FC8181">
           <CfgToggle label="Mode Debug (verbose logs)" value={cfg.debugMode} onChange={(v) => set("debugMode", v)} />
           <CfgToggle label="Mode Maintenance" value={cfg.maintenanceMode} onChange={(v) => set("maintenanceMode", v)} danger />
           {cfg.maintenanceMode && (
@@ -253,12 +268,13 @@ export default function BackendSettingsPage() {
                 color: "#FC8181",
               }}
             >
-              ⚠ Mode maintenance aktif — user tidak bisa login
+              <i className="bi bi-exclamation-triangle-fill" aria-hidden="true" style={{ marginRight: 6 }} />
+              Mode maintenance aktif — user tidak bisa login
             </div>
           )}
         </CfgCard>
 
-        <CfgCard title="ℹ️ Info Server" color="#805AD5">
+        <CfgCard title={<><i className="bi bi-info-circle-fill" aria-hidden="true" /> Info Server</>} color="#805AD5">
           {[
             { label: "Node.js", value: "v18.20.5" },
             { label: "Express", value: "4.18.2" },
