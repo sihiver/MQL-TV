@@ -2,9 +2,9 @@ import { db as defaultDb } from "../config/database.js";
 import { redis } from "../config/redis.js";
 
 /** Jendela "sedang menonton" di dashboard (harus ada ping dalam interval ini).
- *  App Android mengirim ping tiap 30–60 detik; 5 menit memberikan toleransi ping gagal
- *  sebelum user menghilang dari dashboard — cukup aman di lingkungan produksi. */
-export const WATCH_ACTIVE_MINUTES = 5;
+ *  App Android mengirim ping tiap 30 detik; 2 menit memberikan toleransi 3–4 ping gagal
+ *  sekaligus memastikan STB yang mati listrik mendadak cepat bersih dari dashboard. */
+export const WATCH_ACTIVE_MINUTES = 2;
 
 let schemaReadyPromise = null;
 
@@ -131,19 +131,17 @@ export async function touchChannelView(db, userId, channelId) {
 }
 
 /**
- * User keluar player / app ke background.
+ * User keluar player / tekan Home / app ke background.
  * Jangan hapus riwayat channel_views — dipakai untuk unggulan/trending.
- * Sesi tontonan aktif digeser ke masa lalu agar langsung hilang dari "sedang menonton" di dashboard.
+ * Geser SELURUH baris aktif milik user di dalam jendela WATCH_ACTIVE_MINUTES ke masa lalu
+ * (bukan hanya LIMIT 1) agar channel sebelumnya saat zap cepat tidak muncul lagi sebagai zombie!
  */
 export async function clearChannelView(db, userId) {
   await db.query(
-    `UPDATE channel_views 
+    `UPDATE channel_views
      SET viewed_at = NOW() - make_interval(mins => $1::int) - INTERVAL '1 second'
-     WHERE id = (
-       SELECT id FROM channel_views 
-       WHERE user_id = $2 
-       ORDER BY viewed_at DESC LIMIT 1
-     )`,
+     WHERE user_id = $2
+       AND viewed_at > NOW() - make_interval(mins => $1::int)`,
     [WATCH_ACTIVE_MINUTES, userId],
   );
 }

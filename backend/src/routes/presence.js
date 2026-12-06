@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { db } from "../config/database.js";
 import { redis } from "../config/redis.js";
 import { getUserAuthState } from "../services/userBan.js";
-import { touchChannelView, WATCH_ACTIVE_MINUTES } from "../services/channelViews.js";
+import { clearChannelView, touchChannelView } from "../services/channelViews.js";
 
 const router = Router();
 
@@ -43,17 +43,8 @@ router.post("/", async (req, res, next) => {
     }
 
     if (status === "offline") {
-      // User closed player, shift last view back to remove from 'watching now'
-      await db.query(
-        `UPDATE channel_views 
-         SET viewed_at = NOW() - make_interval(mins => $1::int) - INTERVAL '1 second'
-         WHERE id = (
-           SELECT id FROM channel_views 
-           WHERE user_id = $2 
-           ORDER BY viewed_at DESC LIMIT 1
-         )`,
-        [WATCH_ACTIVE_MINUTES, userId]
-      );
+      // User closed player / pressed Home: clear all active view rows in the active window
+      await clearChannelView(db, userId);
       return res.json({ success: true, message: "Marked offline" });
     }
 
